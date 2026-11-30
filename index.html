@@ -79,9 +79,9 @@
     </ul>
   </div>
 
-  <!-- Подключение Firebase SDK -->
+  <!-- Подключение Firebase SDK (с ://gstatic.com) -->
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";
+    import { initializeApp } from "https://://gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { 
       getAuth, 
       signInWithPopup, 
@@ -89,7 +89,7 @@
       GithubAuthProvider, 
       signOut, 
       onAuthStateChanged 
-    } from "https://gstatic.com";
+    } from "https://://gstatic.com/firebasejs/11.0.2/firebase-auth.js";
     import { 
       getFirestore, 
       collection, 
@@ -98,12 +98,12 @@
       orderBy, 
       onSnapshot, 
       serverTimestamp 
-    } from "https://gstatic.com";
+    } from "https://://gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     // Конфигурация вашего проекта Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyB4ouLHaEEbcmNDLGqiHbjLnGPn_KhMShs",
-      authDomain: "nigora-github-project.firebaseapp.com",
+      authDomain: "://firebaseapp.com",
       projectId: "nigora-github-project",
       storageBucket: "nigora-github-project.firebasestorage.app",
       messagingSenderId: "690284732172",
