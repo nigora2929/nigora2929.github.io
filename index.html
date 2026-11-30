@@ -46,11 +46,6 @@
     .hidden { display: none; }
     .meta { color: #666; font-size: 12px; }
   </style>
-
-  <!-- Подключение библиотек Firebase -->
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
 </head>
 <body>
 
@@ -85,122 +80,140 @@
   </div>
 
   <script>
-    // Конфигурация вашего проекта Firebase
-    const firebaseConfig = {
-      apiKey: "AIzaSyB4ouLHaEEbcmNDLGqiHbjLnGPn_KhMShs",
-      authDomain: "://firebaseapp.com",
-      projectId: "nigora-github-project",
-      storageBucket: "nigora-github-project.firebasestorage.app",
-      messagingSenderId: "690284732172",
-      appId: "1:690284732172:web:69b85fd3f746be39f67329",
-      measurementId: "G-EDEG4CQDB9"
-    };
-
-    // Инициализация Firebase
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
-
-    const googleProvider = new firebase.auth.GoogleAuthProvider();
-    const githubProvider = new firebase.auth.GithubAuthProvider();
-
-    // Элементы страницы
-    const btnGoogle = document.getElementById("btn-google");
-    const btnGithub = document.getElementById("btn-github");
-    const btnLogout = document.getElementById("btn-logout");
-    const loginButtons = document.getElementById("login-buttons");
-    const userStatus = document.getElementById("user-status");
-    const dbSection = document.getElementById("db-section");
-    const messageInput = document.getElementById("message-input");
-    const btnSave = document.getElementById("btn-save");
-    const messagesList = document.getElementById("messages-list");
-
-    let unsubscribeFirestore = null;
-
-    // Вход через Google
-    btnGoogle.addEventListener("click", () => {
-      auth.signInWithPopup(googleProvider).catch((error) => {
-        alert("Ошибка входа через Google: " + error.message);
+    // Безопасная загрузка библиотек Firebase без обрезания ссылок
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
       });
-    });
+    }
 
-    // Вход через GitHub
-    btnGithub.addEventListener("click", () => {
-      auth.signInWithPopup(githubProvider).catch((error) => {
-        alert("Ошибка входа через GitHub: " + error.message);
+    async function startApp() {
+      const base = "https:" + "//://gstatic.com";
+      await loadScript(base + "firebase-app-compat.js");
+      await loadScript(base + "firebase-auth-compat.js");
+      await loadScript(base + "firebase-firestore-compat.js");
+
+      // Конфигурация вашего проекта Firebase
+      const firebaseConfig = {
+        apiKey: "AIzaSyB4ouLHaEEbcmNDLGqiHbjLnGPn_KhMShs",
+        authDomain: "://firebaseapp.com",
+        projectId: "nigora-github-project",
+        storageBucket: "nigora-github-project.firebasestorage.app",
+        messagingSenderId: "690284732172",
+        appId: "1:690284732172:web:69b85fd3f746be39f67329",
+        measurementId: "G-EDEG4CQDB9"
+      };
+
+      // Инициализация Firebase
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
+      const googleProvider = new firebase.auth.GoogleAuthProvider();
+      const githubProvider = new firebase.auth.GithubAuthProvider();
+
+      // Элементы страницы
+      const btnGoogle = document.getElementById("btn-google");
+      const btnGithub = document.getElementById("btn-github");
+      const btnLogout = document.getElementById("btn-logout");
+      const loginButtons = document.getElementById("login-buttons");
+      const userStatus = document.getElementById("user-status");
+      const dbSection = document.getElementById("db-section");
+      const messageInput = document.getElementById("message-input");
+      const btnSave = document.getElementById("btn-save");
+      const messagesList = document.getElementById("messages-list");
+
+      let unsubscribeFirestore = null;
+
+      // Вход через Google
+      btnGoogle.addEventListener("click", () => {
+        auth.signInWithPopup(googleProvider).catch((error) => {
+          alert("Ошибка входа через Google: " + error.message);
+        });
       });
-    });
 
-    // Выход из аккаунта
-    btnLogout.addEventListener("click", () => {
-      auth.signOut();
-    });
-
-    // Запись данных в Firestore
-    btnSave.addEventListener("click", () => {
-      const text = messageInput.value.trim();
-      if (!text) {
-        alert("Введите текст перед сохранением!");
-        return;
-      }
-
-      const user = auth.currentUser;
-      if (!user) return;
-
-      db.collection("messages").add({
-        text: text,
-        author: user.displayName || user.email || "Пользователь",
-        uid: user.uid,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      }).then(() => {
-        messageInput.value = "";
-      }).catch((error) => {
-        alert("Ошибка записи в БД: " + error.message);
+      // Вход через GitHub
+      btnGithub.addEventListener("click", () => {
+        auth.signInWithPopup(githubProvider).catch((error) => {
+          alert("Ошибка входа через GitHub: " + error.message);
+        });
       });
-    });
 
-    // Отслеживание состояния авторизации
-    auth.onAuthStateChanged((user) => {
-      if (user) {
-        const name = user.displayName || user.email || "Без имени";
-        userStatus.textContent = "Вы вошли как: " + name + " (" + (user.email || "GitHub") + ")";
+      // Выход из аккаунта
+      btnLogout.addEventListener("click", () => {
+        auth.signOut();
+      });
 
-        loginButtons.classList.add("hidden");
-        btnLogout.classList.remove("hidden");
-        dbSection.classList.remove("hidden");
-
-        // Чтение данных из Firestore в реальном времени
-        unsubscribeFirestore = db.collection("messages")
-          .orderBy("createdAt", "desc")
-          .onSnapshot((snapshot) => {
-            messagesList.innerHTML = "";
-            if (snapshot.empty) {
-              messagesList.innerHTML = "<li>Записей пока нет. Добавьте первую!</li>";
-              return;
-            }
-            snapshot.forEach((doc) => {
-              const data = doc.data();
-              const li = document.createElement("li");
-              li.innerHTML = "<strong>" + escapeHtml(data.text) + "</strong> <span class='meta'>— от " + escapeHtml(data.author) + "</span>";
-              messagesList.appendChild(li);
-            });
-          }, (error) => {
-            messagesList.innerHTML = "<li>Ошибка чтения БД: " + error.message + "</li>";
-          });
-
-      } else {
-        userStatus.textContent = "Вы не авторизованы";
-        loginButtons.classList.remove("hidden");
-        btnLogout.classList.add("hidden");
-        dbSection.classList.add("hidden");
-        messagesList.innerHTML = "";
-
-        if (unsubscribeFirestore) {
-          unsubscribeFirestore();
-          unsubscribeFirestore = null;
+      // Запись данных в Firestore
+      btnSave.addEventListener("click", () => {
+        const text = messageInput.value.trim();
+        if (!text) {
+          alert("Введите текст перед сохранением!");
+          return;
         }
-      }
-    });
+
+        const user = auth.currentUser;
+        if (!user) return;
+
+        db.collection("messages").add({
+          text: text,
+          author: user.displayName || user.email || "Пользователь",
+          uid: user.uid,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).then(() => {
+          messageInput.value = "";
+        }).catch((error) => {
+          alert("Ошибка записи в БД: " + error.message);
+        });
+      });
+
+      // Отслеживание состояния авторизации
+      auth.onAuthStateChanged((user) => {
+        if (user) {
+          const name = user.displayName || user.email || "Без имени";
+          userStatus.textContent = "Вы вошли как: " + name + " (" + (user.email || "GitHub") + ")";
+
+          loginButtons.classList.add("hidden");
+          btnLogout.classList.remove("hidden");
+          dbSection.classList.remove("hidden");
+
+          // Чтение данных из Firestore в реальном времени
+          unsubscribeFirestore = db.collection("messages")
+            .orderBy("createdAt", "desc")
+            .onSnapshot((snapshot) => {
+              messagesList.innerHTML = "";
+              if (snapshot.empty) {
+                messagesList.innerHTML = "<li>Записей пока нет. Добавьте первую!</li>";
+                return;
+              }
+              snapshot.forEach((doc) => {
+                const data = doc.data();
+                const li = document.createElement("li");
+                li.innerHTML = "<strong>" + escapeHtml(data.text) + "</strong> <span class='meta'>— от " + escapeHtml(data.author) + "</span>";
+                messagesList.appendChild(li);
+              });
+            }, (error) => {
+              messagesList.innerHTML = "<li>Ошибка чтения БД: " + error.message + "</li>";
+            });
+
+        } else {
+          userStatus.textContent = "Вы не авторизованы";
+          loginButtons.classList.remove("hidden");
+          btnLogout.classList.add("hidden");
+          dbSection.classList.add("hidden");
+          messagesList.innerHTML = "";
+
+          if (unsubscribeFirestore) {
+            unsubscribeFirestore();
+            unsubscribeFirestore = null;
+          }
+        }
+      });
+    }
 
     function escapeHtml(str) {
       if (!str) return "";
@@ -208,6 +221,8 @@
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
+
+    startApp();
   </script>
 </body>
 </html>
